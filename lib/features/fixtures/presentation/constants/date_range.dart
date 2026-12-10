@@ -1,0 +1,1 @@
+const fixtureDateRangeDays = 30;
