@@ -1,7 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show Size;
 
-import 'package:football_api/features/fixtures/data/models/round_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:football_api/features/fixtures/data/models/fixture_detail_model.dart';
+import 'package:football_api/features/fixtures/data/models/fixture_model.dart';
 import 'package:football_api/features/fixtures/domain/entities/fixture.dart';
 import 'package:football_api/features/fixtures/domain/entities/fixture_detail.dart';
 import 'package:football_api/features/fixtures/domain/repositories/fixtures_repository.dart';
@@ -67,19 +69,54 @@ void main() {
     expect(repository.receivedDate, DateTime(2026, 12, 10));
   });
 
-  test('parseRound solo devuelve rondas con numero al final', () {
-    expect(parseRound('Regular Season - 12'), 'Jornada 12');
-    expect(parseRound('Group Stage - 3'), 'Jornada 3');
-    expect(parseRound('Round of 16'), isNull);
-    expect(parseRound('Quarter-finals'), isNull);
-    expect(parseRound('Final'), isNull);
-    expect(parseRound(null), isNull);
+  test('mapea un partido de football-data.org para la lista y el detalle', () {
+    final json = {
+      'id': 87,
+      'utcDate': '2026-12-10T19:00:00Z',
+      'status': 'TIMED',
+      'minute': null,
+      'matchday': 14,
+      'venue': 'Estadio de prueba',
+      'competition': {
+        'id': 2021,
+        'name': 'Premier League',
+        'emblem': 'https://example.test/competition.png',
+      },
+      'area': {'name': 'England'},
+      'homeTeam': {
+        'name': 'Equipo local',
+        'crest': 'https://example.test/home.png',
+      },
+      'awayTeam': {
+        'name': 'Equipo visitante',
+        'crest': 'https://example.test/away.png',
+      },
+      'score': {
+        'fullTime': {'home': 2, 'away': 1},
+      },
+    };
+
+    final fixture = FixtureModel.fromJson(json);
+    final detail = FixtureDetailModel.fromJson(json);
+
+    expect(fixture.id, 87);
+    expect(fixture.leagueName, 'Premier League');
+    expect(fixture.homeGoals, 2);
+    expect(detail.leagueCountry, 'England');
+    expect(detail.round, 'Jornada 14');
+    expect(detail.venue, 'Estadio de prueba');
   });
 
   testWidgets('La app muestra partidos y conserva home al volver del detalle', (
     WidgetTester tester,
   ) async {
     final repository = _FakeFixturesRepository();
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(
       MyApp(
         getFixturesByDate: GetFixturesByDate(repository),
@@ -89,14 +126,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Partidos'), findsOneWidget);
-    expect(find.byIcon(Icons.calendar_month), findsOneWidget);
+    expect(find.byTooltip('Seleccionar fecha'), findsOneWidget);
+    expect(find.text('LOCAL'), findsOneWidget);
+    expect(find.text('VISITANTE'), findsOneWidget);
+    expect(find.text('MARCADOR'), findsOneWidget);
 
-    await tester.tap(find.text('Equipo local\nEquipo visitante'));
+    await tester.tap(find.text('Equipo local').first);
     await tester.pumpAndSettle();
 
     expect(repository.detailIds, [45]);
     expect(find.text('vs'), findsOneWidget);
     expect(find.text('Detalle del partido'), findsOneWidget);
+    expect(find.text('LOCAL'), findsOneWidget);
+    expect(find.text('VISITANTE'), findsOneWidget);
+    expect(find.text('MARCADOR'), findsOneWidget);
+    expect(find.text('Competición'), findsOneWidget);
+    expect(find.text('País'), findsOneWidget);
+    expect(find.text('Fecha y hora local'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

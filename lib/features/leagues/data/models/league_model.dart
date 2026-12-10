@@ -18,16 +18,15 @@ class LeagueModel {
   final String? flag;
 
   factory LeagueModel.fromJson(Map<String, dynamic> json) {
-    final league = json['league'] as Map<String, dynamic>? ?? {};
-    final country = json['country'] as Map<String, dynamic>? ?? {};
+    final area = json['area'] as Map<String, dynamic>? ?? {};
 
     return LeagueModel(
-      id: (league['id'] as num?)?.toInt() ?? 0,
-      name: league['name']?.toString() ?? 'Liga desconocida',
-      country: country['name']?.toString() ?? 'Pais desconocido',
-      type: league['type']?.toString() ?? 'Desconocido',
-      logo: league['logo']?.toString() ?? '',
-      flag: country['flag']?.toString(),
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString() ?? 'Competición desconocida',
+      country: area['name']?.toString() ?? 'País desconocido',
+      type: json['type']?.toString() ?? 'Desconocido',
+      logo: json['emblem']?.toString() ?? '',
+      flag: area['flag']?.toString(),
     );
   }
 

@@ -10,7 +10,7 @@ Definición del stack tecnológico y de la arquitectura del proyecto Flutter.
 |---|---|
 | **Flutter** | Framework multiplataforma para construir la aplicación de usuario y la lógica de aplicación. |
 | **Dio** | Cliente HTTP que gestiona las peticiones REST, con configuración centralizada de headers de autenticación y timeouts de red. |
-| **API-Football (API-Sports)** | Fuente de datos externa: <https://v3.football.api-sports.io/> |
+| **football-data.org v4** | Fuente de datos externa: <https://api.football-data.org/v4/> |
 | **Navigator.push** | Navegación imperativa entre la pantalla principal y la pantalla de detalle. |
 | **FutureBuilder** | Manejo del ciclo de vida de operaciones asíncronas en la UI (carga, error y datos disponibles). |
 | **Clean Architecture + Vertical Slicing** | Organización del código en capas (data, domain, presentation) agrupadas por feature. |
@@ -27,32 +27,34 @@ Cliente HTTP encargado de todas las peticiones REST hacia la API.
 
 - **Instancia única y centralizada** de `Dio`, reutilizada por todos los data sources.
 - **BaseOptions** con:
-  - `baseUrl`: `https://v3.football.api-sports.io/`
+  - `baseUrl`: `https://api.football-data.org/v4/`
   - `connectTimeout` y `receiveTimeout` definidos en un solo lugar.
-  - Headers de autenticación de API-Sports (`x-apisports-key`) configurados una sola vez, sin repetirlos en cada petición.
+  - Header de autenticación `X-Auth-Token` configurado una sola vez, sin repetirlo en cada petición.
 - Opcionalmente, interceptores para logging y manejo uniforme de errores.
 
 ```dart
 final dio = Dio(
   BaseOptions(
-    baseUrl: 'https://v3.football.api-sports.io/',
+    baseUrl: 'https://api.football-data.org/v4/',
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     headers: {
-      'x-apisports-key': '<API_KEY>', // no versionar la clave real
+      'X-Auth-Token': '<FOOTBALL_DATA_TOKEN>', // no versionar el token real
     },
   ),
 );
 ```
 
-> **Nota de seguridad:** la API key no debe subirse al repositorio. Cargarla desde variables de entorno, `--dart-define` o un archivo ignorado por git.
+> **Nota de seguridad:** el token no debe subirse al repositorio. Cargarlo desde `--dart-define` o un archivo ignorado por git.
 
-### 2.3 API-Football (API-Sports)
-Servicio REST externo que provee los datos de fútbol (ligas, equipos, partidos, jugadores, etc.).
+### 2.3 football-data.org
+Servicio REST externo v4 que provee los datos de fútbol (competiciones, equipos y partidos).
 
-- **Base URL:** `https://v3.football.api-sports.io/`
-- **Autenticación:** header `x-apisports-key`.
-- **Formato de respuesta:** JSON, con los datos útiles dentro del campo `response`.
+- **Base URL:** `https://api.football-data.org/v4/`
+- **Autenticación:** header `X-Auth-Token`.
+- **Partidos por fecha:** `GET /matches?date=YYYY-MM-DD`.
+- **Detalle de partido:** `GET /matches/{id}`.
+- **Formato de respuesta:** JSON; el listado se encuentra en `matches` y el detalle se devuelve como objeto.
 - Está sujeta a un límite de peticiones según el plan contratado.
 
 ### 2.4 Navigator.push
@@ -168,7 +170,7 @@ Repository (interfaz en domain / implementación en data)
 RemoteDataSource (Dio)
    │  GET
    ▼
-API-Football
+football-data.org
    │  JSON
    ▼
 Model ──► Entity ──► UI
@@ -200,6 +202,6 @@ Model ──► Entity ──► UI
 
 ## 6. Referencias
 
-- API-Football: <https://v3.football.api-sports.io/>
+- football-data.org: <https://www.football-data.org/>
 - Flutter: <https://flutter.dev>
 - Dio: <https://pub.dev/packages/dio>

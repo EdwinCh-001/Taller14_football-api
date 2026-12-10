@@ -39,10 +39,21 @@ class FixturesRepositoryImpl implements FixturesRepository {
       );
       rethrow;
     } on DioException catch (error, stackTrace) {
+      final responseBody = error.response?.data;
+      final responseMessage = responseBody is Map
+          ? responseBody['message']?.toString()
+          : null;
+      final statusCode = error.response?.statusCode;
       final failure = AppFailure(
         type: AppFailureType.network,
         message: 'No se pudo conectar para $action.',
-        technicalDetails: error.message ?? error.type.name,
+        technicalDetails: [
+          if (statusCode != null) 'HTTP $statusCode',
+          if (responseMessage != null && responseMessage.isNotEmpty)
+            responseMessage
+          else
+            error.message ?? error.type.name,
+        ].join(': '),
       );
       developer.log(
         '${failure.message} ${failure.technicalDetails}',

@@ -1,3 +1,3 @@
 class ApiConstants {
-  static const baseUrl = 'https://v3.football.api-sports.io/';
+  static const baseUrl = 'https://api.football-data.org/v4/';
 }

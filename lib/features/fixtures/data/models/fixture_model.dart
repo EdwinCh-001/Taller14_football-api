@@ -1,3 +1,4 @@
+import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/fixture.dart';
 
 class FixtureModel {
@@ -34,49 +35,66 @@ class FixtureModel {
   final int? awayGoals;
 
   factory FixtureModel.fromJson(Map<String, dynamic> json) {
-    final fixture = json['fixture'] as Map<String, dynamic>? ?? {};
-    final league = json['league'] as Map<String, dynamic>? ?? {};
-    final teams = json['teams'] as Map<String, dynamic>? ?? {};
-    final home = teams['home'] as Map<String, dynamic>? ?? {};
-    final away = teams['away'] as Map<String, dynamic>? ?? {};
-    final goals = json['goals'] as Map<String, dynamic>? ?? {};
-    final status = fixture['status'] as Map<String, dynamic>? ?? {};
-    final dateValue = fixture['date']?.toString();
+    final competition = _map(json['competition']);
+    final area = _map(json['area']);
+    final home = _map(json['homeTeam']);
+    final away = _map(json['awayTeam']);
+    final score = _map(json['score']);
+    final fullTime = _map(score['fullTime']);
+    final date = DateTime.tryParse(json['utcDate']?.toString() ?? '');
+    final id = (json['id'] as num?)?.toInt();
+
+    if (date == null || id == null) {
+      throw const AppFailure(
+        type: AppFailureType.invalidResponse,
+        message: 'La API devolvió un partido con datos incompletos.',
+        technicalDetails: 'Faltan id o utcDate.',
+      );
+    }
 
     return FixtureModel(
-      id: (fixture['id'] as num?)?.toInt() ?? 0,
-      date: DateTime.tryParse(dateValue ?? '') ?? DateTime.now(),
-      status: status['short']?.toString() ?? 'NS',
-      elapsed: (status['elapsed'] as num?)?.toInt(),
-      leagueId: (league['id'] as num?)?.toInt() ?? 0,
-      leagueName: league['name']?.toString() ?? 'Liga desconocida',
-      leagueCountry: league['country']?.toString() ?? 'Pais desconocido',
-      leagueLogo: league['logo']?.toString() ?? '',
-      homeTeamName: home['name']?.toString() ?? 'Equipo local',
-      homeTeamLogo: home['logo']?.toString() ?? '',
-      awayTeamName: away['name']?.toString() ?? 'Equipo visitante',
-      awayTeamLogo: away['logo']?.toString() ?? '',
-      homeGoals: (goals['home'] as num?)?.toInt(),
-      awayGoals: (goals['away'] as num?)?.toInt(),
+      id: id,
+      date: date,
+      status: _string(json['status'], 'SCHEDULED'),
+      elapsed: _integer(json['minute']),
+      leagueId: (competition['id'] as num?)?.toInt() ?? 0,
+      leagueName: _string(competition['name'], 'Competición desconocida'),
+      leagueCountry: _string(area['name'], 'País desconocido'),
+      leagueLogo: _string(competition['emblem'], ''),
+      homeTeamName: _string(home['name'], 'Equipo local'),
+      homeTeamLogo: _string(home['crest'], ''),
+      awayTeamName: _string(away['name'], 'Equipo visitante'),
+      awayTeamLogo: _string(away['crest'], ''),
+      homeGoals: _integer(fullTime['home']),
+      awayGoals: _integer(fullTime['away']),
     );
   }
 
-  Fixture toEntity() {
-    return Fixture(
-      id: id,
-      date: date,
-      status: status,
-      elapsed: elapsed,
-      leagueId: leagueId,
-      leagueName: leagueName,
-      leagueCountry: leagueCountry,
-      leagueLogo: leagueLogo,
-      homeTeamName: homeTeamName,
-      homeTeamLogo: homeTeamLogo,
-      awayTeamName: awayTeamName,
-      awayTeamLogo: awayTeamLogo,
-      homeGoals: homeGoals,
-      awayGoals: awayGoals,
-    );
-  }
+  Fixture toEntity() => Fixture(
+    id: id,
+    date: date,
+    status: status,
+    elapsed: elapsed,
+    leagueId: leagueId,
+    leagueName: leagueName,
+    leagueCountry: leagueCountry,
+    leagueLogo: leagueLogo,
+    homeTeamName: homeTeamName,
+    homeTeamLogo: homeTeamLogo,
+    awayTeamName: awayTeamName,
+    awayTeamLogo: awayTeamLogo,
+    homeGoals: homeGoals,
+    awayGoals: awayGoals,
+  );
 }
+
+Map<String, dynamic> _map(Object? value) =>
+    value is Map ? Map<String, dynamic>.from(value) : {};
+
+String _string(Object? value, String fallback) {
+  final result = value?.toString().trim();
+  return result == null || result.isEmpty ? fallback : result;
+}
+
+int? _integer(Object? value) =>
+    value is num ? value.toInt() : int.tryParse('$value');

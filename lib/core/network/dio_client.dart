@@ -1,15 +1,17 @@
 import 'package:dio/dio.dart';
 
+import '../constants/api_constants.dart';
+
 class DioClient {
-  static const apiKey = String.fromEnvironment('API_FOOTBALL_KEY');
+  static const apiToken = String.fromEnvironment('FOOTBALL_DATA_TOKEN');
 
   Dio create() {
     return Dio(
       BaseOptions(
-        baseUrl: 'https://v3.football.api-sports.io/',
+        baseUrl: ApiConstants.baseUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
-        headers: {if (apiKey.isNotEmpty) 'x-apisports-key': apiKey},
+        headers: {if (apiToken.isNotEmpty) 'X-Auth-Token': apiToken},
       ),
     );
   }

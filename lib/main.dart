@@ -40,8 +40,18 @@ class MyApp extends StatelessWidget {
       title: 'Football API',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF166534)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF137547),
+          surface: const Color(0xFFF5F7F5),
+        ),
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF5F7F5),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFF5F7F5),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: false,
+        ),
       ),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

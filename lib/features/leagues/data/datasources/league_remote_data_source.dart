@@ -9,15 +9,15 @@ class LeagueRemoteDataSource {
   final Dio _dio;
 
   Future<List<LeagueModel>> getLeagues() async {
-    if (DioClient.apiKey.isEmpty) {
+    if (DioClient.apiToken.isEmpty) {
       throw const FormatException(
-        'Falta la API key. Ejecuta la app con --dart-define=API_FOOTBALL_KEY=TU_KEY',
+        'Falta el token. Ejecuta con --dart-define=FOOTBALL_DATA_TOKEN=TU_TOKEN',
       );
     }
 
-    final response = await _dio.get<Map<String, dynamic>>('/leagues');
+    final response = await _dio.get<Map<String, dynamic>>('/competitions');
     final body = response.data ?? {};
-    final data = body['response'];
+    final data = body['competitions'];
     if (data is! List) {
       return [];
     }

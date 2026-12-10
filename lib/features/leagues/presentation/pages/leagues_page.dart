@@ -54,7 +54,7 @@ class _LeaguesPageState extends State<LeaguesPage> {
                       snapshot.error.toString(),
                       textAlign: TextAlign.center,
                     ),
-                    if (DioClient.apiKey.isNotEmpty) ...[
+                    if (DioClient.apiToken.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _retry,
